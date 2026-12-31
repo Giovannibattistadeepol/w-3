@@ -90,7 +90,25 @@ body {
 	z-index: 1;
 }
 		</style>
-		
+		<script>
+// Strumenti di misura, spenti se non li si chiede: indirizzo?dpr=1 da' al gioco un punto per punto di pagina anche sugli
+// schermi Retina; indirizzo?gpu=high-performance chiede al browser la scheda grafica piu' forte. Misurati il 31 dicembre
+// 2026: nessuno dei due cambia i quadri al secondo, quindi di norma non si toccano.
+(function () {
+	var q = new URLSearchParams(location.search);
+	var tetto = parseFloat(q.get('dpr') || '0');
+	var vero = window.devicePixelRatio || 1;
+	if (tetto > 0) { try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return Math.min(vero, tetto); } }); } catch (e) {} }
+	var scheda = q.get('gpu');
+	if (scheda) {
+		var prima = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (tipo, a) {
+			if (tipo === 'webgl2' || tipo === 'webgl') a = Object.assign({}, a || {}, { powerPreference: scheda });
+			return prima.call(this, tipo, a);
+		};
+	}
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -109,7 +127,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":56847260,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":56983680,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
