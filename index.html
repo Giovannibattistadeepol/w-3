@@ -99,6 +99,15 @@ body {
 	var tetto = parseFloat(q.get('dpr') || '0');
 	var vero = window.devicePixelRatio || 1;
 	if (tetto > 0) { try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return Math.min(vero, tetto); } }); } catch (e) {} }
+	// Il gioco e' un file solo da 57 MB (index.pck) e il browser se lo teneva in memoria anche dopo una pubblicazione
+	// nuova: chi tornava sul link giocava la versione vecchia. Ora a ogni apertura si chiede al server se il file e'
+	// cambiato (cache: 'no-cache'): se e' lo stesso non si riscarica, se e' nuovo arriva subito.
+	var prendi = window.fetch;
+	window.fetch = function (che, come) {
+		var u = (typeof che === 'string') ? che : (che && che.url) || '';
+		if (/\.(pck|wasm)(\?|$)/.test(u)) come = Object.assign({}, come || {}, { cache: 'no-cache' });
+		return prendi.call(this, che, come);
+	};
 	var scheda = q.get('gpu');
 	if (scheda) {
 		var prima = HTMLCanvasElement.prototype.getContext;
